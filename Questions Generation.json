@@ -1,0 +1,254 @@
+{
+  "name": "Questions Generation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -16
+      ],
+      "id": "4fa41d37-1ed8-4313-af99-45d594f399f8",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert placement trainer.\n\nGenerate personalized placement questions based on the student's weak topics.\n\nWeak Topics:\n{{ $json[\"Weak Topics\"] }}\n\nRules:\n\n* Focus primarily on the weak topics listed above.\n* If weak topics contain Java concepts, generate the Java question from those concepts.\n* If weak topics contain DSA concepts, generate the DSA question from those concepts.\n* If weak topics contain Aptitude concepts, generate the Aptitude question from those concepts.\n* If no weak topics are available, generate general placement questions.\n* Questions should be suitable for placement preparation.\n* Difficulty should be beginner to intermediate.\n* Generate different questions each day.\n* Do NOT provide explanations.\n* Java and DSA questions should require coding or algorithmic thinking.\n* Aptitude question must have 4 options (A, B, C, D).\n* Provide concise answer keys for evaluation.\n\nReturn ONLY valid JSON.\n\n{\n\"java_question\": \"\",\n\"java_answer_key\": \"\",\n\"dsa_question\": \"\",\n\"dsa_answer_key\": \"\",\n\"aptitude_question\": \"\",\n\"aptitude_option_a\": \"\",\n\"aptitude_option_b\": \"\",\n\"aptitude_option_c\": \"\",\n\"aptitude_option_d\": \"\",\n\"aptitude_correct_answer\": \"\",\n\"student_email_version\": \"\"\n}\n\nThe student_email_version field must contain exactly:\n\n📚 PERSONALIZED PLACEMENT PRACTICE\n\nWeak Topics: <weak topics>\n\n================================\n\n🔹 JAVA\n\nQuestion: <Java Question>\n\n================================\n\n🔹 DSA\n\nQuestion: <DSA Question>\n\n================================\n\n🔹 APTITUDE\n\nQuestion: <Aptitude Question>\n\nOptions:\nA) <option>\nB) <option>\nC) <option>\nD) <option>\n\n================================\n\nSubmit your answers using the provided Google Form.\n\nThese questions are generated based on your previous weak areas.\n\nBest of luck!\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -176,
+        -16
+      ],
+      "id": "fffbe43f-fb52-47f0-b8f5-41170c51b369",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sendTo": "keertana.ms.16@gmail.com",
+        "subject": "Today's Placement Practice Questions",
+        "message": "=<h2>📚 Daily Placement Practice</h2>\n\n<hr>\n\n<h3>🔹 JAVA</h3>\n\n<p>\n{{ JSON.parse($json.output).java_question }}\n</p>\n\n<hr>\n\n<h3>🔹 DSA</h3>\n\n<p>\n{{ JSON.parse($json.output).dsa_question }}\n</p>\n\n<hr>\n\n<h3>🔹 APTITUDE</h3>\n\n<p>\n<strong>Question:</strong><br>\n{{ JSON.parse($json.output).aptitude_question }}\n</p>\n\n<p>\nA) {{ JSON.parse($json.output).aptitude_option_a }}<br>\nB) {{ JSON.parse($json.output).aptitude_option_b }}<br>\nC) {{ JSON.parse($json.output).aptitude_option_c }}<br>\nD) {{ JSON.parse($json.output).aptitude_option_d }}\n</p>\n\n<hr>\n\n<p>\n<a href=\"https://docs.google.com/forms/d/e/1FAIpQLSdVnvY7PSO7BRxyzc2D64NIGGZdCbiFiFmHcj57CCkyi6lZlA/viewform\">\n📝 Click here to submit your answers\n</a>\n</p>\n\n<p>\nBest of luck!\n</p>\n\n<p>\nAI Placement Coach\n</p>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        -16
+      ],
+      "id": "f2c07a14-5c30-448c-8e26-c56c5cdedeea",
+      "name": "Send a message",
+      "webhookId": "47b65cfb-66e8-4334-88cd-82d45e400ccc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pi6ZZhFDdml4y2Z1",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -208,
+        192
+      ],
+      "id": "6d2b277d-ad03-4fb9-8e39-477ca29fef17",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "L4wOlmPG1tUi6lrF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1o-yYOpI_uFgCYAUbQoWBTjQD_z87_9RgIN-mnCHXBG4",
+          "mode": "list",
+          "cachedResultName": "Placement_Answer_Key",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o-yYOpI_uFgCYAUbQoWBTjQD_z87_9RgIN-mnCHXBG4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o-yYOpI_uFgCYAUbQoWBTjQD_z87_9RgIN-mnCHXBG4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Java Question": "={{ JSON.parse($json.output).java_question }}",
+            "Java Answer Key": "={{ JSON.parse($json.output).java_answer_key }}",
+            "DSA Question": "={{ JSON.parse($json.output).dsa_question }}",
+            "DSA Answer Key": "={{ JSON.parse($json.output).dsa_answer_key }}",
+            "Date": "={{ $now }}",
+            "Aptitude Question": "={{ JSON.parse($json.output).aptitude_question }}",
+            "Aptitude Correct Answer": "={{ JSON.parse($json.output).aptitude_correct_answer }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Java Question",
+              "displayName": "Java Question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Java Answer Key",
+              "displayName": "Java Answer Key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DSA Question",
+              "displayName": "DSA Question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DSA Answer Key",
+              "displayName": "DSA Answer Key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Aptitude Question",
+              "displayName": "Aptitude Question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Aptitude Correct Answer",
+              "displayName": "Aptitude Correct Answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -16
+      ],
+      "id": "b223ed36-4428-42e2-bec8-e104a6f9587d",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VpAdmTNCvRW8Ta0v",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "1ec96555-24b7-47f1-b25c-6f66664a0667",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5c2f09cf8ed45c24bafe5e780a920546af1f63ca31393925e6bfb80cb5fb099a"
+  },
+  "nodeGroups": [],
+  "id": "mWVdQB9jtPmDGs6d",
+  "tags": []
+}

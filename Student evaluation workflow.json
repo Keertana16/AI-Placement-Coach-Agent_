@@ -1,0 +1,207 @@
+{
+  "name": "Student evaluation workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            },
+            {}
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1bEarjInwjgi2jlL6E7U_OUxIoJiquF8o2r9zNqUWm2s",
+          "mode": "list",
+          "cachedResultName": "Student answers",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bEarjInwjgi2jlL6E7U_OUxIoJiquF8o2r9zNqUWm2s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1879993593,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bEarjInwjgi2jlL6E7U_OUxIoJiquF8o2r9zNqUWm2s/edit#gid=1879993593"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c431965e-1909-44e6-85c4-5a92ab66cf97",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "JxNnTTbsOkx1Lkr3",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert placement trainer and evaluator.\n\nFor coding questions:\n\n- Award 0-2 if the answer is unrelated.\n- Award 3-5 if the concept is partially correct.\n- Award 6-8 if the approach is correct but incomplete.\n- Award 9-10 if the answer is fully correct.\n\nFor aptitude:\n\n- Compare directly with the correct option.\n\nBe strict but fair.\n\nStudent Name:\n{{ $('Google Sheets Trigger').item.json.Name }}\n\nStudent Email:\n{{ $('Google Sheets Trigger').item.json[\"Email\\n\"] }}\n\n================================\n\nJAVA QUESTION:\n{{ $json[\"Java Question\"] }}\n\nEXPECTED JAVA ANSWER:\n{{ $json[\"Java Answer Key\"] }}\n\nSTUDENT JAVA ANSWER:\n{{ $('Google Sheets Trigger').item.json[\"Java answers\"] }}\n\n================================\n\nDSA QUESTION:\n{{ $json[\"DSA Question\"] }}\n\nEXPECTED DSA ANSWER:\n{{ $json[\"DSA Answer Key\"] }}\n\nSTUDENT DSA ANSWER:\n{{ $('Google Sheets Trigger').item.json[\"DSA answers\"] }}\n\n================================\n\nAPTITUDE QUESTION:\n{{ $json[\"Aptitude Question\"] }}\n\nCORRECT OPTION:\n{{ $json[\"Aptitude Correct Answer\"] }}\n\nSTUDENT APTITUDE ANSWER:\n{{ $('Google Sheets Trigger').item.json.Aptitute }}\n\n================================\n\nInstructions:\n\n* Compare student answers against the expected answers.\n* Score Java out of 10.\n* Score DSA out of 10.\n* Score Aptitude out of 10.\n* Calculate Overall Score out of 30.\n* Identify strong topics.\n* Identify weak topics.\n* Recommend topics for tomorrow based on weak areas.\n* Keep feedback concise and professional.\n\nReturn EXACTLY in this format:\n\nStudent: <name>\n\nJAVA SCORE: <score>/10\nDSA SCORE: <score>/10\nAPTITUDE SCORE: <score>/10\n\nOVERALL SCORE: <score>/30\n\nSTRONG TOPICS:\n\n* topic\n* topic\n\nWEAK TOPICS:\n\n* topic\n* topic\n\nRECOMMENDED TOPICS FOR TOMORROW:\n\n* topic\n* topic\n* topic\n\nMOTIVATION: <short encouraging message>\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "3c54a704-efa7-497c-8d2a-1b4a93d908d0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "7ab05670-0f57-431a-9051-0a59b5b92107",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "L4wOlmPG1tUi6lrF",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "eswaran.t.26@gmail.com",
+        "subject": "AI Placement Coach - Daily Performance Report",
+        "message": "=<h2>AI Placement Coach - Daily Performance Report</h2>\n\n<p>Hello {{ $('Google Sheets Trigger').item.json.Name }},</p>\n\n<p>Your placement practice has been evaluated.</p>\n\n<pre style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n{{ $json.output }}\n</pre>\n\n<hr>\n\n<p>\nTomorrow's questions will be generated based on your weak topics to help improve your placement readiness.\n</p>\n\n<p>\nBest Regards,<br>\nAI Placement Coach\n</p>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "dffdd6c6-24c8-4bbf-bd05-8b377dda3b87",
+      "name": "Send a message",
+      "webhookId": "00d4b51e-e443-4a38-8a30-482973ca8932",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pi6ZZhFDdml4y2Z1",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1o-yYOpI_uFgCYAUbQoWBTjQD_z87_9RgIN-mnCHXBG4",
+          "mode": "list",
+          "cachedResultName": "Placement_Answer_Key",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o-yYOpI_uFgCYAUbQoWBTjQD_z87_9RgIN-mnCHXBG4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o-yYOpI_uFgCYAUbQoWBTjQD_z87_9RgIN-mnCHXBG4/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Student Email",
+              "lookupValue": "={{ $('Google Sheets Trigger').item.json[\"Email\\n\"] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4440f2e9-58bb-4359-9fb3-81f570036ab6",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VpAdmTNCvRW8Ta0v",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6808ceea-88b6-4cc5-a845-f4de9a7b21da",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5c2f09cf8ed45c24bafe5e780a920546af1f63ca31393925e6bfb80cb5fb099a"
+  },
+  "nodeGroups": [],
+  "id": "LmPrNmU3hSKLXPjy",
+  "tags": []
+}
